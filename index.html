@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot</title>
+  <style>
+    /* Banner "Hai bisogno di aiuto?" posizionato sopra il widget Userbot */
+    #userbot-help-banner {
+      position: fixed;
+      bottom: 600px; /* adattare in base all'altezza effettiva del widget */
+      right: 20px;
+      background: #ffffff;
+      color: #333333;
+      font-family: sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #userbot-help-banner.visible {
+      opacity: 1;
+    }
+
+    #userbot-help-banner::before {
+      content: '💬';
+      font-size: 16px;
+    }
+
+    /* Freccia decorativa che punta verso il basso */
+    #userbot-help-banner::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      right: 28px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 8px solid #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Banner visibile sopra il widget -->
+  <div id="userbot-help-banner">Hai bisogno di aiuto?</div>
+
+  <script src="https://cdn.userbot.ai/widget-chat/dist/userbot.js" type="text/javascript"></script>
+  <script type="text/javascript">
+    document.addEventListener('userbot.ready', function () {
+      let userbot_contatore = 0
+      const key = 'c62cb3bc90b63490ce72a3d8158f318c'
+
+      window.Userbot({
+        key,
+        customerToken: '8497',
+        attachments: true,
+        app: { hostname: 'https://cdn.userbot.ai/widget-chat/dist', socket: 'ai.userbot.ai' },
+        chat: {
+          aside: { enabled: !1 },
+          restart: { enabled: !1 },
+          alwaysOpen: !0,
+          minified: !1,
+          instantQuickChoices: [
+            {
+              text: '_',
+              tooltip: 'Nascondi la chat',
+              rounded: !0,
+              onClick: function () {
+                window.Userbot().close()
+              },
+            },
+            {
+              text: 'x',
+              tooltip: 'Termina la chat',
+              rounded: !0,
+              onClick: function () {
+                window.Userbot().close()
+              },
+            },
+          ],
+        },
+
+        onUserSkipFeedback: function () {
+          window.Userbot().close()
+          if (userbot_contatore > 0) {
+            setTimeout(() => {
+              window.Userbot().renew()
+            }, 1000)
+          }
+        },
+
+        onUserFeedback: function () {
+          window.Userbot().close()
+          if (userbot_contatore > 0) {
+            setTimeout(() => {
+              window.Userbot().renew()
+            }, 1000)
+          }
+        },
+
+        onUserMessage: function () {
+          ++userbot_contatore
+        },
+        onRestart: function () {
+          userbot_contatore = 0
+        },
+        onChatbotVisible: function () {
+          // Mostra il banner quando la chat diventa visibile
+          document.getElementById('userbot-help-banner').classList.add('visible')
+
+          try {
+            const chatlog = localStorage.getItem(`userbot_chat_log_${key}`)
+            if (chatlog) {
+              const parsed = JSON.parse(chatlog)
+              if (parsed?.length > 1) {
+                ++userbot_contatore
+              }
+            }
+          } catch (error) {
+            console.log('Error parsing chat log:', error)
+          }
+        },
+      })
+
+      // Posiziona il banner dinamicamente rispetto al widget una volta che è nel DOM
+      const observer = new MutationObserver(function () {
+        const widgetEl =
+          document.querySelector('#userbot-widget') ||
+          document.querySelector('[id^="userbot"]') ||
+          document.querySelector('iframe[src*="userbot"]')
+
+        if (widgetEl) {
+          observer.disconnect()
+          const banner = document.getElementById('userbot-help-banner')
+          const rect = widgetEl.getBoundingClientRect()
+          const distFromBottom = window.innerHeight - rect.top
+          banner.style.bottom = distFromBottom + 12 + 'px'
+          banner.style.right = (window.innerWidth - rect.right) + 'px'
+          banner.classList.add('visible')
+        }
+      })
+
+      observer.observe(document.body, { childList: true, subtree: true })
+    })
+  </script>
+</body>
+</html>
